@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Gemini API Ultimate Recovery</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; display: flex; justify-content: center; padding-top: 50px; }
+        .container { background: #1e293b; padding: 25px; border-radius: 15px; width: 450px; border: 1px solid #334155; }
+        h2 { color: #38bdf8; text-align: center; }
+        input, textarea, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; }
+        button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; border: none; }
+        #status { font-size: 0.8em; color: #94a3b8; margin-top: 10px; }
+        #output { background: #0f172a; padding: 15px; margin-top: 15px; border-left: 4px solid #38bdf8; min-height: 50px; white-space: pre-wrap; color: #e2e8f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🚀 XYZ AI - Web Final Fix</h2>
+        <input type="password" id="key" value="AIzaSyBPW3UCaKxL_D1RPVVrJEIw9b3EeXm1RFE">
+        <textarea id="msg" rows="3">Chào AI, trả lời 'OK' nếu bạn kết nối được.</textarea>
+        <button onclick="smartChat()">Gửi yêu cầu (Auto-Fix)</button>
+        <div id="status">Trạng thái: Sẵn sàng</div>
+        <div id="output">Kết quả hiển thị tại đây...</div>
+    </div>
+
+    <script>
+        async function smartChat() {
+            const key = document.getElementById('key').value;
+            const msg = document.getElementById('msg').value;
+            const out = document.getElementById('output');
+            const status = document.getElementById('status');
+
+            // Danh sách các cổng thử nghiệm theo thứ tự ưu tiên
+            const endpoints = [
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,
+                `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${key}`,
+                `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.0-pro:generateContent?key=${key}`
+            ];
+
+            for (let url of endpoints) {
+                const modelName = url.includes("1.5") ? "1.5 Flash" : "1.0 Pro";
+                status.innerText = `Đang thử kết nối qua cổng: ${modelName}...`;
+                
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: msg }] }] })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        out.innerText = `✨ THÀNH CÔNG (${modelName}):\n` + data.candidates[0].content.parts[0].text;
+                        status.innerText = "Trạng thái: Đã kết nối thành công!";
+                        return; // Thoát vòng lặp khi thành công
+                    } else {
+                        console.log(`Cổng ${modelName} thất bại:`, data.error.message);
+                    }
+                } catch (err) {
+                    console.error("Lỗi mạng:", err);
+                }
+            }
+            out.innerText = "❌ Tất cả các cổng đều bị Google chặn. Tài khoản của bạn cần chờ 24h để kích hoạt.";
+            status.innerText = "Trạng thái: Thất bại hoàn toàn.";
+        }
+    </script>
+</body>
+</html>
